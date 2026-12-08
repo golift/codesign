@@ -3,7 +3,7 @@ module golift.io/codesign
 go 1.27.0
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/stretchr/testify v1.12.1
 	golift.io/cnfg v0.5.0
 	golift.io/cnfgfile v0.1.0
