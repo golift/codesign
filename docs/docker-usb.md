@@ -44,6 +44,17 @@ They change on reboot and replug. Options, most robust first:
   SUBSYSTEM=="usb", ATTR{idVendor}=="1050", SYMLINK+="yubikey", MODE="0660"
   ```
 
+  ```text
+  --device=/dev/yubikey
+  ```
+
+  Docker bind-mounts that node at `/dev/yubikey` inside the container.
+  libusb still opens `/dev/bus/usb/BBB/DDD`. The entrypoint recreates that
+  path from the device's USB major/minor before it starts `pcscd`. Images
+  from before that entrypoint need the container path to be the usbfs node
+  itself (`--device=/dev/yubikey:/dev/bus/usb/001/002`, with `001/002` from
+  `readlink -f /dev/yubikey`).
+
 - Re-check `lsusb -d 1050:` after every reboot and update the device path
   (acceptable on unRAID where the array restarts rarely; script it into the
   container's pre-start if you like).
