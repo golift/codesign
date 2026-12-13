@@ -3,6 +3,10 @@
 # user. PID 1 waits on both children so a dead pcscd (or signerd) exits the
 # container and the restart policy can recover. One pcscd owns the token;
 # never run a second one (in the container or on the host).
+#
+# Before pcscd starts, republish USB device nodes that Docker mounted from a
+# udev symlink (for example /dev/yubikey) at the /dev/bus/usb/BBB/DDD path
+# libusb opens.
 set -euo pipefail
 
 # USB device nodes use char major 189 (Documentation/admin-guide/devices.rst):
@@ -100,8 +104,10 @@ main() {
   trap term TERM INT
 
   # Exit when either child dies so Docker can restart the container.
-  wait -n "$pcscd_pid" "$signerd_pid"
-  status=$?
+  # set -e would otherwise abort on a nonzero wait and skip signaling the
+  # child that is still running.
+  status=0
+  wait -n "$pcscd_pid" "$signerd_pid" || status=$?
   term
   wait || true
   exit "$status"
